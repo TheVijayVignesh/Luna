@@ -1,0 +1,113 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    name: lint
+    runs-on: macos-14
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        run: curl -fsSL https://astral.sh/uv/install.sh | sh
+
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Python ruff + mypy
+        run: |
+          cd apps/brain
+          uv sync --frozen
+          uv run ruff check
+          uv run mypy src
+
+      - name: Frontend lint
+        run: |
+          cd apps/shell
+          npm ci
+          npm run lint
+          npm run format
+
+      - name: Rust clippy + fmt
+        run: |
+          cd apps/shell/src-tauri
+          rustfmt --check src/*.rs
+          cargo clippy --all-targets -- -D warnings
+
+  test:
+    name: test
+    runs-on: macos-14
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        run: curl -fsSL https://astral.sh/uv/install.sh | sh
+
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Python tests
+        run: |
+          cd apps/brain
+          uv sync --frozen
+          uv run pytest -q
+
+      - name: Frontend tests
+        run: |
+          cd apps/shell
+          npm ci
+          npm test
+
+      - name: Rust tests
+        run: |
+          cd apps/shell/src-tauri
+          cargo test
+
+      - name: Swift tests
+        run: |
+          cd apps/audio-bridge
+          swift test
+
+  smoke:
+    name: smoke (Phase 0)
+    runs-on: macos-14
+    needs: [lint, test]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        run: curl -fsSL https://astral.sh/uv/install.sh | sh
+
+      - name: Smoke test
+        run: bash scripts/smoke-test.sh

@@ -1,0 +1,19 @@
+# Brewfile — pinned as of 2026-07-30
+# Run with: brew bundle --file installer/Brewfile
+
+# Toolchains
+tap "homebrew/bundle"
+brew "cmake"
+brew "ffmpeg"
+brew "espeak"
+brew "rustup"
+brew "node"
+brew "uv"
+brew "mise"
+brew "swift-format"
+brew "shellcheck"
+brew "shfmt"
+
+# Optional but useful
+brew "aria2"        # parallel downloads for models
+brew "jq"

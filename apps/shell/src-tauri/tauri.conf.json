@@ -1,0 +1,46 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Assistant",
+  "version": "0.1.0",
+  "identifier": "com.assistant.app",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build",
+    "devUrl": "http://127.0.0.1:5173",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "url": "index.html",
+        "transparent": true,
+        "alwaysOnTop": true,
+        "decorations": false,
+        "shadow": false,
+        "width": 320,
+        "height": 460,
+        "resizable": false,
+        "skipTaskbar": true,
+        "visible": false,
+        "minWidth": 200,
+        "minHeight": 280
+      }
+    ],
+    "macOSPrivateApi": true,
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "category": "DeveloperTool",
+    "icon": [
+      "icons/icon.icns"
+    ],
+    "macOS": {
+      "entitlements": "entitlements/assistant.entitlements",
+      "minimumSystemVersion": "13.0"
+    }
+  }
+}

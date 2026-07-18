@@ -1,0 +1,294 @@
+{
+  "id": "fantasy_mage",
+  "displayName": "Fantasy Mage",
+  "version": "1.1.0",
+  "description": "A calm, elegant mage companion. Drop a new VRoid-compatible avatar into this folder and update `avatar.model` to swap companions without code changes. Drop .vrma files into animations/ for richer motion; otherwise the renderer falls back to procedural layered idle.",
+
+  "scale": "medium",
+
+  "avatar": {
+    "model": "avatar.vrm",
+    "scale": 1.25,
+    "offsetY": 0.0,
+    "rotationY": 3.14159265,
+    "restPoseShoulderRotation": 0.0,
+    "expressionMap": {
+      "blink": "blink",
+      "blink_l": "blinkLeft",
+      "blink_r": "blinkRight",
+      "mouth_aa": "aa",
+      "mouth_oh": "oh",
+      "mouth_ou": "ou",
+      "mouth_ee": "ee",
+      "mouth_ih": "ih",
+      "happy": "happy",
+      "sad": "sad",
+      "angry": "angry",
+      "relaxed": "relaxed",
+      "surprised": "surprised",
+      "neutral": "neutral"
+    },
+    "moodExpressions": {
+      "neutral":    { "relaxed": 0.20 },
+      "listening":  { "relaxed": 0.35 },
+      "thinking":   { "relaxed": 0.40 },
+      "happy":      { "happy": 1.0 },
+      "sad":        { "sad": 0.7 }
+    }
+  },
+
+  "stand": {
+    "model": "island_platform.glb",
+    "fallback": "procedural_rune",
+    "scale": 0.011,
+    "defaultGlowColor": "#7af6ff",
+    "offsetY": 0.0,
+    "anchor": "top"
+  },
+
+  "voice": {
+    "defaultVoice": "af_heart",
+    "defaultSpeed": 1.0,
+    "pitch": 0
+  },
+
+  "animations": {
+    "microBehaviorIntervalMs": { "min": 20000, "max": 60000 },
+    "idle": {
+      "breathPeriodSec": 3.5,
+      "blinkRatePerMin": 8,
+      "eyeDriftRangeX": 0.2,
+      "eyeDriftRangeY": 0.15,
+      "headSwayAmplitude": 0.06
+    }
+  },
+
+  "animationSet": {
+    "_doc": "Animation library. Drop a .vrma into animations/ and reference it by filename below; missing files fall back to procedural motion automatically. The idleLibrary is a state machine that randomly crossfades between multiple VRMAs to make the avatar feel like a living character rather than a single looping animation. baseClip / waveClip / thinkingClip are legacy single-clip slots kept for backward compatibility with companions that don't declare an idleLibrary.",
+    "baseClip": "animations/standard.vrma",
+    "waveClip": "animations/wave.vrma",
+    "thinkingClip": "animations/thinking.vrma",
+    "baseSpeed": 1.0,
+    "overlaySpeed": 1.0,
+    "defaultCrossfadeSec": 0.4,
+
+    "_idleLibrary_doc": "Idle state machine. Each state is a pool of clips the state machine randomly picks from. durationSec is the random uniform range; weight is the relative probability; fadeInSec / fadeOutSec are the crossfade durations when transitioning in/out. Sum of weights = 1.0 is recommended. ~75% relaxed is the recommended target — the avatar should appear calm most of the time, with rare 'more alive' moments.",
+
+    "_conversational_states_doc": "Conversational states are pre-declared idle-library entries the brain will hint into via IdleStateMachine.hintNextState('talking_relaxed') etc. when speech is wired up. They live INSIDE the idleLibrary so the same random-pick/crossfade path handles them. When no VRMA is referenced the state is silently a no-op (no slot, no transition). This means the companion can declare the conversational skeleton now and drop VRMAs in later without changing code.",
+    "idleLibrary": {
+      "initialState": "relaxed",
+      "defaultCrossfadeSec": 0.8,
+      "states": [
+        {
+          "name": "relaxed",
+          "_doc": "Calm standing. The avatar spends ~75% of its life here. Multiple clips so the random crossfade between them reads as natural variation rather than a single loop.",
+          "clips": [
+            "animations/standard.vrma",
+            "animations/cool.vrma",
+            "animations/ladylike.vrma",
+            "animations/innocent.vrma"
+          ],
+          "durationSec": [14, 32],
+          "weight": 0.75,
+          "fadeInSec": 0.8,
+          "fadeOutSec": 1.0
+        },
+        {
+          "name": "look_around",
+          "_doc": "More animated than relaxed. A subtle personality shift; should appear every minute or so.",
+          "clips": [
+            "animations/anime.vrma",
+            "animations/energetic.vrma"
+          ],
+          "durationSec": [5, 9],
+          "weight": 0.10,
+          "fadeInSec": 0.6,
+          "fadeOutSec": 0.7
+        },
+        {
+          "name": "thinking",
+          "_doc": "Reserved/contemplative. Rare. Will also be hinted by the brain when the avatar is in the 'thinking' companion state.",
+          "clips": [
+            "animations/shy.vrma"
+          ],
+          "durationSec": [6, 11],
+          "weight": 0.05,
+          "fadeInSec": 0.6,
+          "fadeOutSec": 0.6
+        },
+        {
+          "name": "stretch",
+          "_doc": "Dramatic/expressive. Very rare — should feel like a special moment.",
+          "clips": [
+            "animations/flamboyant.vrma"
+          ],
+          "durationSec": [4, 7],
+          "weight": 0.04,
+          "fadeInSec": 0.7,
+          "fadeOutSec": 0.7
+        },
+        {
+          "name": "cute_personality",
+          "_doc": "A rare, charming moment. Reuses some relaxed-pool clips at a slightly different cadence to feel different from the default relaxed state.",
+          "clips": [
+            "animations/ladylike.vrma",
+            "animations/innocent.vrma"
+          ],
+          "durationSec": [4, 6],
+          "weight": 0.06,
+          "fadeInSec": 0.5,
+          "fadeOutSec": 0.5
+        },
+        {
+          "name": "talking_relaxed",
+          "_doc": "Body motion for casual speech. The brain hints into this when the avatar is speaking. Clip falls back to a relaxed-pool clip if no talking-specific VRMA is present.",
+          "clips": [
+            "animations/talking_relaxed.vrma",
+            "animations/cool.vrma"
+          ],
+          "durationSec": [4, 9],
+          "weight": 0,
+          "fadeInSec": 0.4,
+          "fadeOutSec": 0.4
+        },
+        {
+          "name": "talking_explaining",
+          "_doc": "Body motion for explanatory speech — gestures, leaning forward. Higher energy than talking_relaxed.",
+          "clips": [
+            "animations/talking_explaining.vrma",
+            "animations/anime.vrma"
+          ],
+          "durationSec": [4, 9],
+          "weight": 0,
+          "fadeInSec": 0.4,
+          "fadeOutSec": 0.4
+        },
+        {
+          "name": "talking_happy",
+          "_doc": "Body motion for cheerful speech. Reuses energetic / cute clips when no specific happy-talking VRMA is present.",
+          "clips": [
+            "animations/talking_happy.vrma",
+            "animations/energetic.vrma"
+          ],
+          "durationSec": [4, 9],
+          "weight": 0,
+          "fadeInSec": 0.4,
+          "fadeOutSec": 0.4
+        },
+        {
+          "name": "talking_serious",
+          "_doc": "Body motion for serious / weighty speech. Reuses shy / cool clips when no specific serious-talking VRMA is present.",
+          "clips": [
+            "animations/talking_serious.vrma",
+            "animations/shy.vrma"
+          ],
+          "durationSec": [4, 9],
+          "weight": 0,
+          "fadeInSec": 0.4,
+          "fadeOutSec": 0.4
+        },
+        {
+          "name": "listening",
+          "_doc": "Body motion when the user is speaking. Hinted by the brain when the avatar is in the 'listening' companion state. Reuses innocent when no specific listening VRMA is present.",
+          "clips": [
+            "animations/listening.vrma",
+            "animations/innocent.vrma"
+          ],
+          "durationSec": [6, 14],
+          "weight": 0,
+          "fadeInSec": 0.5,
+          "fadeOutSec": 0.5
+        },
+        {
+          "name": "acknowledging",
+          "_doc": "Short nod / 'got it' body motion. Best when triggered as a one-shot overlay rather than as a long-running state. The scheduler / brain can use mixer.playOneShot() with this slot.",
+          "clips": [
+            "animations/acknowledging.vrma",
+            "animations/standard.vrma"
+          ],
+          "durationSec": [2, 3],
+          "weight": 0,
+          "fadeInSec": 0.2,
+          "fadeOutSec": 0.2
+        },
+        {
+          "name": "greeting",
+          "_doc": "Greeting motion. Used on companion start-up or on user re-entry. Reuses ladylike / standard when no specific greeting VRMA is present.",
+          "clips": [
+            "animations/greeting.vrma",
+            "animations/ladylike.vrma"
+          ],
+          "durationSec": [3, 5],
+          "weight": 0,
+          "fadeInSec": 0.4,
+          "fadeOutSec": 0.4
+        },
+        {
+          "name": "small_nod",
+          "_doc": "A small acknowledging nod — even smaller than acknowledging. Best as a one-shot overlay.",
+          "clips": [
+            "animations/small_nod.vrma",
+            "animations/standard.vrma"
+          ],
+          "durationSec": [1, 2],
+          "weight": 0,
+          "fadeInSec": 0.15,
+          "fadeOutSec": 0.15
+        }
+      ]
+    }
+  },
+
+  "idleTunings": {
+    "idle":      { "breathPeriodSec": 3.6,  "blinkRatePerMin": 7  },
+    "listening": { "breathPeriodSec": 3.2,  "blinkRatePerMin": 5  },
+    "thinking":  { "breathPeriodSec": 4.2,  "blinkRatePerMin": 11 },
+    "speaking":  { "breathPeriodSec": 2.4,  "blinkRatePerMin": 14 },
+    "error":     { "breathPeriodSec": 3.0,  "blinkRatePerMin": 18 }
+  },
+
+  "composition": {
+    "_doc": "Camera framing. compositionOffsetY lifts the whole avatar+island so the floating island's underside is visible inside the panel. standFrameCoverage / standBelowCoverage control how much of the island is included.",
+    "compositionOffsetY": 2.75,
+    "standFrameCoverage": 1.40,
+    "standBelowCoverage": 1.0
+  },
+
+  "mouseInfluence": {
+    "radiusPx": 220,
+    "deadZonePx": 6,
+    "headYawMax": 0.18,
+    "headPitchMax": 0.12,
+    "eyeYawMax": 0.18,
+    "eyePitchMax": 0.15,
+    "smoothingTauSec": 0.4
+  },
+
+  "stateGlow": {
+    "idle":      { "color": "#000000", "intensity": 0.0 },
+    "listening": { "color": "#7af6ff", "intensity": 0.55 },
+    "thinking":  { "color": "#b088ff", "intensity": 0.55 },
+    "speaking":  { "color": "#ffb78a", "intensity": 0.45 },
+    "error":     { "color": "#ff6b8a", "intensity": 0.7 }
+  },
+
+  "bubble": {
+    "fadeInMs": 180,
+    "fadeOutMs": 600,
+    "maxChars": 96,
+    "maxLifetimeMs": 30000
+  },
+
+  "conversation": {
+    "_doc": "Phase 5.1 ConversationManager config. Every field is optional; the manager has sensible defaults baked in. The debug overlay is enabled via `?debug=conv` in the URL or by setting `localStorage.assistant.debugOverlay = '1'`, regardless of this field — the field is reserved for a future auto-show on specific builds.",
+    "wakePhrase": "hey assistant",
+    "silenceTimeoutMs": 2000,
+    "thinkingCapMs": 20000,
+    "bubbleMaxChars": 96,
+    "ttsTimeoutMs": 30000,
+    "selfSpeechSuppressionMs": 3000,
+    "sessionTimeoutMs": 480000,
+    "personalityHints": ["calm", "warm"],
+    "debugOverlay": false
+  }
+}

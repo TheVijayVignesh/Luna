@@ -1,0 +1,7 @@
+{
+  "provider": "kokoro",
+  "voice": "af_heart",
+  "speed": 1.0,
+  "pitch": 0,
+  "notes": "Default TTS voice preferences for the Fantasy Mage companion. The brain's TTS dispatcher reads this; the renderer does not use it directly."
+}

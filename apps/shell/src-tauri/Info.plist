@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key>
+  <string>Assistant</string>
+  <key>CFBundleDisplayName</key>
+  <string>Assistant</string>
+  <key>CFBundleIdentifier</key>
+  <string>com.assistant.app</string>
+  <key>CFBundleVersion</key>
+  <string>0.1.0</string>
+  <key>CFBundleShortVersionString</key>
+  <string>0.1.0</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>LSMinimumSystemVersion</key>
+  <string>13.0</string>
+  <key>LSUIElement</key>
+  <false/>
+  <key>NSHighResolutionCapable</key>
+  <true/>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Assistant listens for the wake word you choose and turns your speech into tasks.</string>
+  <key>NSScreenCaptureUsageDescription</key>
+  <string>Assistant can read what's on your screen when you ask, to help with tasks like summarizing a document.</string>
+  <key>NSAppleEventsUsageDescription</key>
+  <string>Assistant uses AppleScript to control your Mac when you ask — open apps, move windows, and run shortcuts.</string>
+</dict>
+</plist>
