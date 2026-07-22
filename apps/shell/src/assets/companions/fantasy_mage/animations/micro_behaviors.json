@@ -1,0 +1,5 @@
+{
+  "$schema": "./micro_behaviors.schema.json",
+  "note": "Optional override for the in-code MicroBehaviors library. The renderer merges any behaviors defined here on top of the defaults; behaviors not listed here fall back to the in-code set.",
+  "behaviors": []
+}
